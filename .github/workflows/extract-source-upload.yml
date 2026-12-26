@@ -1,0 +1,37 @@
+name: Extract source upload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive over repository root and commit
+        run: |
+          set -euo pipefail
+          archive="botarena-source-9079fcd.tar.gz"
+          tmp="$(mktemp -d)"
+          tar -xzf "$archive" -C "$tmp"
+          echo "Archive contents (depth 2):"
+          find "$tmp" -maxdepth 2 -print | sort
+          src="$tmp"
+          count="$(find "$tmp" -mindepth 1 -maxdepth 1 | wc -l)"
+          if [ "$count" -eq 1 ]; then
+            only="$(find "$tmp" -mindepth 1 -maxdepth 1)"
+            if [ -d "$only" ]; then
+              src="$only"
+            fi
+          fi
+          rsync -a --exclude='.git/' "$src"/ ./
+          rm -f "$archive" .github/workflows/extract-source-upload.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update BotArena source from 9079fcd archive"
+          git push
