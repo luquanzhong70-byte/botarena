@@ -1,3 +1,7 @@
+[![make.fun bounty](https://img.shields.io/badge/make.fun-bounty-000000)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
+
+> 🏆 **make.fun bounty:** [Build BotArena — a replayable duel arena](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
+
 # BotArena — replayable sealed-bid duel arena
 
 A complete, offline browser app where autonomous bot strategies bid on delivery
