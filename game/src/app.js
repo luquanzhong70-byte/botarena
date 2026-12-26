@@ -47,17 +47,18 @@ function duelView(l, step, title) {
 }
 function controls() {
   return `<div class="controls">
-    <button class="btn" id="back">⏮ Back</button>
-    <button class="btn" id="play">${state.playing ? "⏸ Pause" : "▶ Play"}</button>
-    <button class="btn" id="fwd">Step ⏭</button>
-    <input type="range" id="scrub" min="0" max="60" value="${state.step}">
-    <button class="btn" id="restart">↺ Restart</button></div>`;
+    <button class="btn" id="back" aria-label="Step back one order">⏮ Back</button>
+    <button class="btn" id="play" aria-label="Play or pause the duel">${state.playing ? "⏸ Pause" : "▶ Play"}</button>
+    <button class="btn" id="fwd" aria-label="Step forward one order">Step ⏭</button>
+    <input type="range" id="scrub" min="0" max="60" value="${state.step}" aria-label="Scrub through the 60 orders">
+    <button class="btn" id="restart" aria-label="Restart from order zero">↺ Restart</button></div>
+  <p class="muted">Keyboard: ←/→ step one order, space play/pause, R restart.</p>`;
 }
 function picker() {
   return `<div class="card row">
-    <div><label>Bot A</label><select id="botA">${botOptions(state.botA)}</select></div>
-    <div><label>Bot B</label><select id="botB">${botOptions(state.botB)}</select></div>
-    <div><label>Seed</label><input id="seed" value="${esc(state.seed)}"></div>
+    <div><label>Bot A</label><select id="botA" aria-label="Bot A">${botOptions(state.botA)}</select></div>
+    <div><label>Bot B</label><select id="botB" aria-label="Bot B">${botOptions(state.botB)}</select></div>
+    <div><label>Seed</label><input id="seed" aria-label="Seed" value="${esc(state.seed)}"></div>
     <button class="btn" id="run">Run duel</button>
     <span class="muted">${TIE_PRIORITY}. Invalid: bid ≤ cost, bid &gt; ceiling, or capacity &lt; size.</span></div>`;
 }
@@ -175,4 +176,15 @@ function render() {
 }
 document.querySelectorAll("#tabs button").forEach((b) =>
   b.onclick = () => { state.tab = b.dataset.tab; render(); });
+// Keyboard stepping for arena/replay: arrows step, space toggles play, R restarts.
+// Ignored while typing in a field so seed entry and log import stay usable.
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, select")) return;
+  if (state.tab !== "arena" && state.tab !== "replay") return;
+  const click = (id) => document.getElementById(id)?.click();
+  if (e.key === "ArrowRight") { e.preventDefault(); click("fwd"); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); click("back"); }
+  else if (e.key === " ") { e.preventDefault(); click("play"); }
+  else if (e.key === "r" || e.key === "R") click("restart");
+});
 render();
